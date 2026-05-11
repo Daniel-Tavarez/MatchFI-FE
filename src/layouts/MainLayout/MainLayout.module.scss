@@ -1,0 +1,39 @@
+.layout {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: $z-sticky;
+  background-color: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+  height: $header-height;
+  display: flex;
+  align-items: center;
+}
+
+.headerInner {
+  @include flex-between;
+}
+
+.brand {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-bold;
+  color: var(--color-primary);
+}
+
+.main {
+  flex: 1;
+  padding-block: $spacing-8;
+}
+
+.footer {
+  border-top: 1px solid var(--color-border);
+  padding-block: $spacing-6;
+  color: var(--color-text-muted);
+  font-size: $font-size-sm;
+  text-align: center;
+}

@@ -1,0 +1,18 @@
+.notFound {
+  @include flex-column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: $spacing-4;
+  min-height: 60vh;
+}
+
+.code {
+  font-size: clamp(4rem, 12vw, 8rem);
+  font-weight: $font-weight-bold;
+  background: linear-gradient(135deg, $color-primary, $color-secondary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1;
+}

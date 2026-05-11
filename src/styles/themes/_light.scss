@@ -1,0 +1,19 @@
+@use '../abstracts' as *;
+
+:root,
+[data-theme='light'] {
+  --color-bg: #{$color-white};
+  --color-bg-elevated: #{$color-gray-50};
+  --color-text: #{$color-gray-900};
+  --color-text-muted: #{$color-gray-500};
+  --color-border: #{$color-gray-200};
+
+  --color-primary: #{$color-primary};
+  --color-primary-hover: #{$color-primary-dark};
+  --color-on-primary: #{$color-white};
+
+  --color-success: #{$color-success};
+  --color-warning: #{$color-warning};
+  --color-danger: #{$color-danger};
+  --color-info: #{$color-info};
+}

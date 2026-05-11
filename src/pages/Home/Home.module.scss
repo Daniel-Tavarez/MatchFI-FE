@@ -1,0 +1,84 @@
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-12;
+}
+
+.hero {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-4;
+  align-items: center;
+  padding-block: $spacing-12;
+}
+
+.badge {
+  display: inline-block;
+  padding: $spacing-2 $spacing-4;
+  background-color: var(--color-bg-elevated);
+  color: var(--color-text-muted);
+  border-radius: $border-radius-full;
+  font-size: $font-size-sm;
+  border: 1px solid var(--color-border);
+}
+
+.title {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  line-height: $line-height-tight;
+}
+
+.brand {
+  background: linear-gradient(135deg, $color-primary, $color-secondary);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitle {
+  max-width: 640px;
+  color: var(--color-text-muted);
+  font-size: $font-size-lg;
+}
+
+.actions {
+  display: flex;
+  gap: $spacing-3;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: $spacing-2;
+}
+
+.features {
+  @include grid(1, $spacing-4);
+
+  @include respond-from('sm') {
+    @include grid(2, $spacing-4);
+  }
+
+  @include respond-from('lg') {
+    @include grid(4, $spacing-4);
+  }
+}
+
+.card {
+  padding: $spacing-6;
+  background-color: var(--color-bg-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: $border-radius-lg;
+  transition: $transition-base;
+
+  h3 {
+    margin-bottom: $spacing-2;
+  }
+
+  p {
+    color: var(--color-text-muted);
+    font-size: $font-size-sm;
+  }
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: $shadow-md;
+  }
+}
