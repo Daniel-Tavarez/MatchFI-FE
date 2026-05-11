@@ -1,0 +1,49 @@
+.footer {
+  border-top: 1px solid var(--color-border);
+  padding-block: $spacing-8;
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: $spacing-4;
+
+  @include respond-until('md') {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+.copy {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-regular;
+  letter-spacing: 0.1em;
+  color: var(--color-text-muted);
+}
+
+.links {
+  display: flex;
+  align-items: center;
+  gap: $spacing-3;
+  flex-wrap: wrap;
+}
+
+.link {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  letter-spacing: 0.1em;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color $transition-fast;
+
+  &:hover {
+    color: var(--color-primary);
+  }
+}
+
+.divider {
+  font-size: $font-size-xs;
+  color: var(--color-border);
+}

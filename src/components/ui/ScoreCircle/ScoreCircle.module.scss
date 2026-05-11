@@ -1,0 +1,67 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-6;
+}
+
+.circle {
+  width: 192px;
+  height: 192px;
+  border-radius: $border-radius-full;
+  border: 2px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: var(--shadow-card);
+  position: relative;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border-radius: $border-radius-full;
+    border: 2px solid var(--color-meta);
+    opacity: 0.4;
+  }
+}
+
+.score {
+  font-size: $font-size-5xl;
+  font-weight: $font-weight-black;
+  color: var(--color-text);
+  line-height: 1;
+}
+
+.unit {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.intent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: $spacing-1;
+}
+
+.intentLabel {
+  font-size: $font-size-xs;
+  font-weight: $font-weight-bold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.intentValue {
+  font-size: $font-size-xl;
+  font-weight: $font-weight-black;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--color-meta);
+}

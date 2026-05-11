@@ -2,18 +2,30 @@
 
 :root,
 [data-theme='light'] {
-  --color-bg: #{$color-white};
-  --color-bg-elevated: #{$color-gray-50};
-  --color-text: #{$color-gray-900};
-  --color-text-muted: #{$color-gray-500};
-  --color-border: #{$color-gray-200};
+  --color-bg:           #{$color-alabaster};
+  --color-bg-elevated:  #{$color-white};
+  --color-bg-section:   #{$color-white};
+  --color-text:         #{$color-black};
+  --color-text-body:    #{$color-waterloo};
+  --color-text-muted:   #{$color-waterloo};
+  --color-border:       #{$color-stroke};
 
-  --color-primary: #{$color-primary};
-  --color-primary-hover: #{$color-primary-dark};
-  --color-on-primary: #{$color-white};
+  --color-primary:       #{$color-primary};
+  --color-primary-hover: #{$color-primary-ho};
+  --color-on-primary:    #{$color-white};
 
-  --color-success: #{$color-success};
+  --color-heading:      #{$color-black};
+  --color-meta:         #{$color-meta};
+  --color-zumthor:      #{$color-zumthor};
+  --color-title-bg:     #{$color-title-bg};
+  --color-title-bg2:    #{$color-title-bg2};
+
+  --color-success: #{$color-meta};
   --color-warning: #{$color-warning};
-  --color-danger: #{$color-danger};
-  --color-info: #{$color-info};
+  --color-danger:  #{$color-danger};
+  --color-info:    #{$color-primary};
+
+  --shadow-card: #{$shadow-card};
+  --shadow-lg:   #{$shadow-lg};
+  --shadow-nav:  #{$shadow-sm};
 }

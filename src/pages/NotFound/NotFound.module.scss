@@ -10,7 +10,7 @@
 .code {
   font-size: clamp(4rem, 12vw, 8rem);
   font-weight: $font-weight-bold;
-  background: linear-gradient(135deg, $color-primary, $color-secondary);
+  background: linear-gradient(135deg, $color-primary, $color-meta);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
