@@ -1,83 +1,159 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { StepProgress, ProductCard, InfoBox, Button } from '@components/ui';
+import { Input, Dropdown, Button, StepProgress } from '@components/ui';
 import { useFormStore } from '@store/formStore';
-import type { ProductType } from '@store/formStore';
+import { userService } from '@services/api/userService';
 import { ROUTES } from '@constants/routes';
 import styles from './FormStep1.module.scss';
 
-const products: { value: ProductType; icon: string; title: string; desc: string }[] = [
-  {
-    value: 'prestamo-personal',
-    icon: '💳',
-    title: 'PRÉSTAMO PERSONAL',
-    desc: 'Para gastos diarios o consolidación.',
-  },
-  {
-    value: 'credito-hipotecario',
-    icon: '🏠',
-    title: 'CRÉDITO HIPOTECARIO',
-    desc: 'Compra de vivienda o remodelación.',
-  },
-  {
-    value: 'tarjeta-credito',
-    icon: '💰',
-    title: 'TARJETA DE CRÉDITO',
-    desc: 'Beneficios y flexibilidad de pago.',
-  },
-  {
-    value: 'linea-comercial',
-    icon: '📈',
-    title: 'LÍNEA COMERCIAL',
-    desc: 'Impulsa el crecimiento de tu negocio.',
-  },
+const countryOptions = [
+  { value: 'DO', label: 'República Dominicana' },
+  { value: 'US', label: 'United States' },
+  { value: 'CO', label: 'Colombia' },
+  { value: 'CA', label: 'Canadá' },
+  { value: 'BO', label: 'Bolivia' },
+];
+
+const cityOptions = [
+  { value: 'distrito-nacional', label: 'Distrito Nacional' },
+  { value: 'santo-domingo-este', label: 'Santo Domingo Este' },
+  { value: 'pedernales', label: 'Pedernales' },
+  { value: 'barahona', label: 'Barahona' },
 ];
 
 export const FormStep1 = () => {
   const navigate = useNavigate();
-  const { productType, setProduct } = useFormStore();
+  const { basicInfo, setBasicInfo } = useFormStore();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleChange = (field: string, value: string) => {
+    setBasicInfo({ [field]: value });
+  };
+
+  const isValid =
+    basicInfo.name.trim() &&
+    basicInfo.lastName.trim() &&
+    basicInfo.email.trim() &&
+    basicInfo.clientType;
+
+  const handleSubmit = async () => {
+    if (!isValid) return;
+    setLoading(true);
+    setError('');
+    try {
+      await userService.register({
+        Name: basicInfo.name,
+        LastName: basicInfo.lastName,
+        Email: basicInfo.email,
+        PhoneNumber: basicInfo.phoneNumber || undefined,
+        Country: basicInfo.country || undefined,
+        CitySector: basicInfo.citySector || undefined,
+        Role: 0,
+        IsActive: true,
+      });
+      navigate(ROUTES.LOGIN, { state: { fromRegistration: true } });
+    } catch {
+      setError('No se pudo completar el registro. Intenta nuevamente.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className={styles.page}>
-      <StepProgress current={1} total={3} />
+      <StepProgress current={1} total={5} />
 
-      <div className={styles.layout}>
-        <div className={styles.main}>
-          <h1 className={styles.title}>¿En qué podemos ayudarte hoy?</h1>
+      <div className={styles.card}>
+        <h1 className={styles.title}>Basic Information</h1>
 
-          <div className={styles.products}>
-            {products.map((p) => (
-              <ProductCard
-                key={p.value}
-                icon={p.icon}
-                title={p.title}
-                description={p.desc}
-                selected={productType === p.value}
-                onClick={() => setProduct(p.value)}
-              />
-            ))}
-          </div>
+        <div className={styles.grid}>
+          <Input
+            label="Name"
+            type="text"
+            placeholder="Nombre"
+            value={basicInfo.name}
+            onChange={(e) => handleChange('name', e.target.value)}
+          />
+          <Input
+            label="Last Name"
+            type="text"
+            placeholder="Apellido"
+            value={basicInfo.lastName}
+            onChange={(e) => handleChange('lastName', e.target.value)}
+          />
+          <Input
+            label="Email"
+            type="email"
+            placeholder="correo@ejemplo.com"
+            value={basicInfo.email}
+            onChange={(e) => handleChange('email', e.target.value)}
+          />
+          <Input
+            label="Phone Number"
+            type="tel"
+            placeholder="+1 809 000 0000"
+            value={basicInfo.phoneNumber}
+            onChange={(e) => handleChange('phoneNumber', e.target.value)}
+          />
         </div>
 
-        <aside className={styles.side}>
-          <InfoBox title="¿POR QUÉ PREGUNTAMOS ESTO?">
-            Conocer el tipo de producto nos permite filtrar más de 50
-            instituciones financieras para mostrarte solo aquellas con las
-            mejores tasas para tu necesidad específica.
-          </InfoBox>
-        </aside>
-      </div>
+        <div className={styles.row}>
+          <Dropdown
+            label="Country"
+            options={countryOptions}
+            value={basicInfo.country}
+            onChange={(v) => handleChange('country', v)}
+            placeholder="Select Country"
+          />
+          <Dropdown
+            label="City / Sector"
+            options={cityOptions}
+            value={basicInfo.citySector}
+            onChange={(v) => handleChange('citySector', v)}
+            placeholder="Select City/Sector"
+          />
+          <fieldset className={styles.clientType}>
+            <legend className={styles.clientTypeLabel}>Client Type</legend>
+            <label className={`${styles.checkOption} ${basicInfo.clientType === 'individual' ? styles.checked : ''}`}>
+              <input
+                type="checkbox"
+                checked={basicInfo.clientType === 'individual'}
+                onChange={() => handleChange('clientType', 'individual')}
+                className={styles.hiddenInput}
+              />
+              <span className={styles.checkBox}>{basicInfo.clientType === 'individual' && '✓'}</span>
+              Individual
+            </label>
+            <label className={`${styles.checkOption} ${basicInfo.clientType === 'enterprise' ? styles.checked : ''}`}>
+              <input
+                type="checkbox"
+                checked={basicInfo.clientType === 'enterprise'}
+                onChange={() => handleChange('clientType', 'enterprise')}
+                className={styles.hiddenInput}
+              />
+              <span className={styles.checkBox}>{basicInfo.clientType === 'enterprise' && '✓'}</span>
+              Enterprise
+            </label>
+          </fieldset>
+        </div>
 
-      <div className={styles.nav}>
-        <Button variant="ghost" onClick={() => navigate(ROUTES.HOME)}>
-          ATRÁS
-        </Button>
-        <Button
-          variant="primary"
-          onClick={() => navigate(ROUTES.FORM_STEP_2)}
-          disabled={!productType}
-        >
-          CONTINUAR
-        </Button>
+        {error && <p className={styles.error}>{error}</p>}
+
+        <div className={styles.footer}>
+          <p className={styles.notice}>
+            Al enviar, recibirás un correo con tu contraseña temporal para continuar.
+          </p>
+          <Button
+            variant="primary"
+            size="lg"
+            onClick={handleSubmit}
+            disabled={!isValid}
+            isLoading={loading}
+          >
+            Submit
+          </Button>
+        </div>
       </div>
     </div>
   );

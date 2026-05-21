@@ -1,15 +1,18 @@
 import { useNavigate } from 'react-router-dom';
 import { ScoreCircle, Button, Badge } from '@components/ui';
 import { useFormStore } from '@store/formStore';
+import { useAuthStore } from '@store/authStore';
 import { ROUTES } from '@constants/routes';
 import styles from './Confirmation.module.scss';
 
 export const Confirmation = () => {
   const navigate = useNavigate();
-  const { reset } = useFormStore();
+  const { reset: resetForm } = useFormStore();
+  const { clearAuth } = useAuthStore();
 
   const handleSignOut = () => {
-    reset();
+    resetForm();
+    clearAuth();
     navigate(ROUTES.HOME);
   };
 

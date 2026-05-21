@@ -9,3 +9,5 @@ export { ProductCard } from './ProductCard/ProductCard';
 export { ScoreCircle } from './ScoreCircle/ScoreCircle';
 export { Navbar } from './Navbar/Navbar';
 export { Footer } from './Footer/Footer';
+export { FormTabs } from './FormTabs/FormTabs';
+export { Checkbox } from './Checkbox/Checkbox';

@@ -19,6 +19,12 @@ const FormStep2 = lazy(() =>
 const FormStep3 = lazy(() =>
   import('@pages/FormStep3').then((m) => ({ default: m.FormStep3 })),
 );
+const FormStep4 = lazy(() =>
+  import('@pages/FormStep4').then((m) => ({ default: m.FormStep4 })),
+);
+const FormStep5 = lazy(() =>
+  import('@pages/FormStep5').then((m) => ({ default: m.FormStep5 })),
+);
 const Confirmation = lazy(() =>
   import('@pages/Confirmation').then((m) => ({ default: m.Confirmation })),
 );
@@ -55,6 +61,8 @@ const router = createBrowserRouter([
       { path: ROUTES.FORM_STEP_1, element: withSuspense(FormStep1) },
       { path: ROUTES.FORM_STEP_2, element: withSuspense(FormStep2) },
       { path: ROUTES.FORM_STEP_3, element: withSuspense(FormStep3) },
+      { path: ROUTES.FORM_STEP_4, element: withSuspense(FormStep4) },
+      { path: ROUTES.FORM_STEP_5, element: withSuspense(FormStep5) },
       { path: ROUTES.CONFIRMATION, element: withSuspense(Confirmation) },
     ],
   },

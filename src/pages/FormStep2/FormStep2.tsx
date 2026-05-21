@@ -1,87 +1,118 @@
-import { useNavigate } from 'react-router-dom';
-import { StepProgress, Dropdown, Input, RadioGroup, InfoBox, Button } from '@components/ui';
+import { useState } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
+import { Dropdown, Input, Button, StepProgress, FormTabs } from '@components/ui';
 import { useFormStore } from '@store/formStore';
-import type { IncomeRange, EmploymentStatus } from '@store/formStore';
+import { useAuthStore } from '@store/authStore';
+import { requestedProductService } from '@services/api/requestedProductService';
 import { ROUTES } from '@constants/routes';
 import styles from './FormStep2.module.scss';
 
-const incomeOptions = [
-  { value: 'menos-1500', label: 'Menos de $1,500' },
-  { value: '1500-3000', label: '$1,500 – $3,000' },
-  { value: '3000-6000', label: '$3,000 – $6,000' },
-  { value: '6000-12000', label: '$6,000 – $12,000' },
-  { value: 'mas-12000', label: 'Más de $12,000' },
+const productTypes = [
+  { value: 'asset', label: 'Asset (activo)' },
+  { value: 'liability', label: 'Liability (pasivo)' },
+  { value: 'equity', label: 'Equity (capital)' },
+  { value: 'derivative', label: 'Derivative (derivado)' },
 ];
 
-const employmentOptions = [
-  { value: 'asalariado', label: 'ASALARIADO' },
-  { value: 'independiente', label: 'INDEPENDIENTE' },
-  { value: 'pensionado', label: 'PENSIONADO' },
+const urgencyOptions = [
+  { value: 'high', label: 'High' },
+  { value: 'medium', label: 'Medium' },
+  { value: 'low', label: 'Low' },
+];
+
+const termOptions = [
+  { value: '12', label: '12 meses' },
+  { value: '24', label: '24 meses' },
+  { value: '36', label: '36 meses' },
 ];
 
 export const FormStep2 = () => {
   const navigate = useNavigate();
-  const { incomeRange, debtRatio, employmentStatus, setIncomeRange, setDebtRatio, setEmploymentStatus } = useFormStore();
+  const location = useLocation();
+  const { requestedProduct, setRequestedProduct, userId } = useFormStore();
+  const { userId: authUserId } = useAuthStore();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  const isValid = incomeRange && debtRatio && employmentStatus;
+  const effectiveUserId = userId ?? authUserId ?? '';
+
+  const handleSave = async () => {
+    if (!effectiveUserId) return;
+    setLoading(true);
+    setError('');
+    try {
+      await requestedProductService.create({
+        UserId: effectiveUserId,
+        FinancialProductType: requestedProduct.financialProductType || undefined,
+        LoanAmount: requestedProduct.loanAmount ? parseFloat(requestedProduct.loanAmount) : undefined,
+        DesiredTerm: requestedProduct.desiredTerm ? parseInt(requestedProduct.desiredTerm) : undefined,
+        Urgency: requestedProduct.urgency || undefined,
+      });
+    } catch {
+      setError('No se pudo guardar. Intenta nuevamente.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleNext = async () => {
+    await handleSave();
+    navigate(ROUTES.FORM_STEP_3);
+  };
 
   return (
     <div className={styles.page}>
-      <StepProgress current={2} total={3} />
+      <StepProgress current={2} total={5} />
+      <FormTabs activeRoute={location.pathname} />
 
-      <div className={styles.layout}>
-        <div className={styles.main}>
-          <h1 className={styles.title}>Detalles Financieros</h1>
+      <div className={styles.card}>
+        <h1 className={styles.title}>Requested Product</h1>
 
-          <div className={styles.fields}>
-            <Dropdown
-              label="RANGO DE INGRESOS MENSUALES"
-              options={incomeOptions}
-              value={incomeRange}
-              onChange={(v) => setIncomeRange(v as IncomeRange)}
-              placeholder="Selecciona un rango"
-            />
-
-            <Input
-              label="NIVEL DE DEUDA (DTI %)"
-              type="number"
-              placeholder="Ej. 35"
-              value={debtRatio}
-              onChange={(e) => setDebtRatio(e.target.value)}
-              min="0"
-              max="100"
-            />
-
-            <RadioGroup
-              label="SITUACIÓN LABORAL"
-              name="employment"
-              options={employmentOptions}
-              value={employmentStatus}
-              onChange={(v) => setEmploymentStatus(v as EmploymentStatus)}
-            />
-          </div>
+        <div className={styles.grid}>
+          <Dropdown
+            label="Financial product type"
+            options={productTypes}
+            value={requestedProduct.financialProductType}
+            onChange={(v) => setRequestedProduct({ financialProductType: v })}
+            placeholder="Select financial product type"
+          />
+          <Dropdown
+            label="Urgency"
+            options={urgencyOptions}
+            value={requestedProduct.urgency}
+            onChange={(v) => setRequestedProduct({ urgency: v })}
+            placeholder="Select Urgency"
+          />
+          <Input
+            label="Loan amount"
+            type="number"
+            placeholder="Ingrese Monto deseado"
+            value={requestedProduct.loanAmount}
+            onChange={(e) => setRequestedProduct({ loanAmount: e.target.value })}
+            min="0"
+          />
+          <Dropdown
+            label="Desired term"
+            options={termOptions}
+            value={requestedProduct.desiredTerm}
+            onChange={(v) => setRequestedProduct({ desiredTerm: v })}
+            placeholder="Select financial product type"
+          />
         </div>
 
-        <aside className={styles.side}>
-          <InfoBox title="¿POR QUÉ PREGUNTAMOS ESTO?">
-            Tu situación financiera nos ayuda a identificar qué instituciones
-            tienen programas activos que se adaptan exactamente a tu perfil,
-            maximizando tus chances de aprobación.
-          </InfoBox>
-        </aside>
-      </div>
+        {error && <p className={styles.error}>{error}</p>}
 
-      <div className={styles.nav}>
-        <Button variant="ghost" onClick={() => navigate(ROUTES.FORM_STEP_1)}>
-          ATRÁS
-        </Button>
-        <Button
-          variant="primary"
-          onClick={() => navigate(ROUTES.FORM_STEP_3)}
-          disabled={!isValid}
-        >
-          CONTINUAR
-        </Button>
+        <div className={styles.nav}>
+          <Button variant="ghost" onClick={() => navigate(ROUTES.FORM_STEP_1)}>
+            {'< Back'}
+          </Button>
+          <Button variant="secondary" onClick={handleSave} isLoading={loading}>
+            Save
+          </Button>
+          <Button variant="primary" onClick={handleNext}>
+            {'Next >'}
+          </Button>
+        </div>
       </div>
     </div>
   );

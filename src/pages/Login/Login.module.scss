@@ -26,7 +26,7 @@
   align-items: center;
   text-align: center;
   gap: $spacing-4;
-  margin-bottom: $spacing-10;
+  margin-bottom: $spacing-8;
 }
 
 .title {
@@ -43,10 +43,39 @@
   line-height: $line-height-base;
 }
 
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: $spacing-3;
+  padding: $spacing-4 $spacing-5;
+  background: var(--color-zumthor);
+  border: 1px solid rgba(0, 107, 255, 0.2);
+  border-radius: $border-radius-lg;
+  margin-bottom: $spacing-6;
+  font-size: $font-size-sm;
+  color: var(--color-text-body);
+  line-height: $line-height-base;
+}
+
+.noticeIcon {
+  font-size: $font-size-xl;
+  color: var(--color-primary);
+  flex-shrink: 0;
+}
+
 .form {
   display: flex;
   flex-direction: column;
-  gap: $spacing-6;
+  gap: $spacing-5;
+}
+
+.error {
+  font-size: $font-size-sm;
+  color: var(--color-danger);
+  padding: $spacing-3 $spacing-4;
+  background: rgba(239, 68, 68, 0.08);
+  border-radius: $border-radius-md;
+  border-left: 3px solid var(--color-danger);
 }
 
 .forgot {
