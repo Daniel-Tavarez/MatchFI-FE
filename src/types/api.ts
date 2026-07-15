@@ -1,3 +1,9 @@
+// ─────────────────────────────────────────────────────────────────
+// Contratos del API (MatchFi.API). Los nombres de propiedad son
+// PascalCase para coincidir con la serialización de Newtonsoft.Json.
+// Los campos de enum viajan como ENTEROS (ver src/constants/enums.ts).
+// ─────────────────────────────────────────────────────────────────
+
 // ── Auth ─────────────────────────────────────────────────────────
 export interface LoginRequest {
   Email: string;
@@ -18,6 +24,7 @@ export interface CreateUser {
   Name: string;
   LastName: string;
   Email: string;
+  Password?: string;
   PhoneNumber?: string;
   Country?: string;
   CitySector?: string;
@@ -48,19 +55,19 @@ export interface GetUser {
 // ── RequestedProduct ─────────────────────────────────────────────
 export interface CreateRequestedProduct {
   UserId: string;
-  FinancialProductType?: string;
+  FinancialProductType?: number;
   LoanAmount?: number;
   DesiredTerm?: number;
-  Urgency?: string;
+  Urgency?: number;
 }
 
 export interface GetRequestedProduct {
   Id: string;
   UserId?: string;
-  FinancialProductType?: string;
+  FinancialProductType?: number;
   LoanAmount?: number;
   DesiredTerm?: number;
-  Urgency?: string;
+  Urgency?: number;
   Created: string;
   Updated?: string;
 }
@@ -69,20 +76,20 @@ export interface GetRequestedProduct {
 export interface CreateFinancialCapacity {
   UserId: string;
   MonthlyIncome?: number;
-  SourceIncome?: string;
-  EmploymentLength?: string;
-  DebtLevel?: string;
-  CreditHistory?: string;
+  SourceIncome?: number;
+  EmploymentLength?: number;
+  DebtLevel?: number;
+  CreditHistory?: number;
 }
 
 export interface GetFinancialCapacity {
   Id: string;
   UserId?: string;
   MonthlyIncome?: number;
-  SourceIncome?: string;
-  EmploymentLength?: string;
-  DebtLevel?: string;
-  CreditHistory?: string;
+  SourceIncome?: number;
+  EmploymentLength?: number;
+  DebtLevel?: number;
+  CreditHistory?: number;
   Created: string;
   Updated?: string;
 }
@@ -93,7 +100,7 @@ export interface CreateCondition {
   MinimumRate?: number;
   MaximumRate?: number;
   MaxMonthlyInstallment?: number;
-  FlexibilityTerms?: string;
+  FlexibilityTerms?: number;
 }
 
 export interface GetCondition {
@@ -102,7 +109,7 @@ export interface GetCondition {
   MinimumRate?: number;
   MaximumRate?: number;
   MaxMonthlyInstallment?: number;
-  FlexibilityTerms?: string;
+  FlexibilityTerms?: number;
   Created: string;
   Updated?: string;
 }
@@ -110,19 +117,28 @@ export interface GetCondition {
 // ── Intention ─────────────────────────────────────────────────────
 export interface CreateIntention {
   UserId: string;
-  BankConnections?: string;
-  AvailableDocuments?: string;
+  BankConnections?: number;
+  AvailableDocuments?: number;
   AuthorizeBankContact?: boolean;
-  TimeToDecide?: string;
+  TimeToDecide?: number;
 }
 
 export interface GetIntention {
   Id: string;
   UserId?: string;
-  BankConnections?: string;
-  AvailableDocuments?: string;
+  BankConnections?: number;
+  AvailableDocuments?: number;
   AuthorizeBankContact?: boolean;
-  TimeToDecide?: string;
+  TimeToDecide?: number;
+  Created: string;
+  Updated?: string;
+}
+
+// ── SmartScore ────────────────────────────────────────────────────
+export interface GetSmartScoreFinalScore {
+  Id: string;
+  UserId: string;
+  FinalScore?: number;
   Created: string;
   Updated?: string;
 }

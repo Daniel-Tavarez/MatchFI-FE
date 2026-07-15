@@ -46,6 +46,7 @@ interface Intentions {
 
 interface FormState {
   userId: string | null;
+  finalScore: number | null;
 
   basicInfo: BasicInfo;
   requestedProduct: RequestedProduct;
@@ -54,6 +55,7 @@ interface FormState {
   intentions: Intentions;
 
   setUserId: (id: string) => void;
+  setFinalScore: (score: number | null) => void;
   setBasicInfo: (data: Partial<BasicInfo>) => void;
   setRequestedProduct: (data: Partial<RequestedProduct>) => void;
   setFinancialCapacity: (data: Partial<FinancialCapacity>) => void;
@@ -103,6 +105,7 @@ const initialIntentions: Intentions = {
 
 export const useFormStore = create<FormState>((set) => ({
   userId: null,
+  finalScore: null,
 
   basicInfo: initialBasicInfo,
   requestedProduct: initialRequestedProduct,
@@ -111,6 +114,7 @@ export const useFormStore = create<FormState>((set) => ({
   intentions: initialIntentions,
 
   setUserId: (userId) => set({ userId }),
+  setFinalScore: (finalScore) => set({ finalScore }),
   setBasicInfo: (data) => set((s) => ({ basicInfo: { ...s.basicInfo, ...data } })),
   setRequestedProduct: (data) => set((s) => ({ requestedProduct: { ...s.requestedProduct, ...data } })),
   setFinancialCapacity: (data) => set((s) => ({ financialCapacity: { ...s.financialCapacity, ...data } })),
@@ -119,6 +123,7 @@ export const useFormStore = create<FormState>((set) => ({
   reset: () =>
     set({
       userId: null,
+      finalScore: null,
       basicInfo: initialBasicInfo,
       requestedProduct: initialRequestedProduct,
       financialCapacity: initialFinancialCapacity,

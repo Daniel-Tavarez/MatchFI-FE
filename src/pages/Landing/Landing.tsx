@@ -39,7 +39,7 @@ export const Landing = () => {
           <div className={styles.heroContent}>
             <Badge variant="outline">SIMPLICIDAD FINANCIERA</Badge>
             <h1 className={styles.heroTitle}>
-              Consigue el financiamiento ideal para tu negocio
+              Consigue el financiamiento ideal para tus necesidades
             </h1>
             <p className={styles.heroSub}>
               Eliminamos la complejidad de buscar bancos. Nuestra tecnología te

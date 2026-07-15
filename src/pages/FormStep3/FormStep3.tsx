@@ -4,33 +4,16 @@ import { Dropdown, Button, StepProgress, FormTabs } from '@components/ui';
 import { useFormStore } from '@store/formStore';
 import { useAuthStore } from '@store/authStore';
 import { financialCapacityService } from '@services/api/financialCapacityService';
+import {
+  monthlyIncomeOptions,
+  sourceIncomeOptions,
+  debtLevelOptions,
+  employmentLengthOptions,
+  creditHistoryOptions,
+  toEnum,
+} from '@constants/enums';
 import { ROUTES } from '@constants/routes';
 import styles from './FormStep3.module.scss';
-
-const incomeOptions = [
-  { value: '40000-60000', label: '40k – 60k' },
-  { value: '60000-80000', label: '60k – 80k' },
-  { value: '80000-100000', label: '80k – 100k' },
-  { value: '100000-120000', label: '100k – 120k' },
-];
-
-const sourceOptions = [
-  { value: 'salaried', label: 'Salaried / Employed' },
-  { value: 'self-employed', label: 'Self-employed / Freelancer' },
-  { value: 'business-owner', label: 'Business Owner' },
-];
-
-const debtOptions = [
-  { value: 'high', label: 'High' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'low', label: 'Low' },
-];
-
-const employmentOptions = [
-  { value: '1-2-years', label: '1-2 years' },
-  { value: '3-5-years', label: '3-5 years' },
-  { value: '6-plus-years', label: '6 years or more' },
-];
 
 export const FormStep3 = () => {
   const navigate = useNavigate();
@@ -42,31 +25,35 @@ export const FormStep3 = () => {
 
   const effectiveUserId = userId ?? authUserId ?? '';
 
-  const handleSave = async () => {
-    if (!effectiveUserId) return;
+  const handleSave = async (): Promise<boolean> => {
+    if (!effectiveUserId) {
+      setError('Tu sesión expiró. Vuelve al paso 1 para continuar.');
+      return false;
+    }
     setLoading(true);
     setError('');
     try {
       await financialCapacityService.create({
         UserId: effectiveUserId,
         MonthlyIncome: financialCapacity.monthlyIncome
-          ? parseFloat(financialCapacity.monthlyIncome.split('-')[0])
+          ? parseFloat(financialCapacity.monthlyIncome)
           : undefined,
-        SourceIncome: financialCapacity.sourceIncome || undefined,
-        EmploymentLength: financialCapacity.employmentLength || undefined,
-        DebtLevel: financialCapacity.debtLevel || undefined,
-        CreditHistory: financialCapacity.creditHistory || undefined,
+        SourceIncome: toEnum(financialCapacity.sourceIncome),
+        EmploymentLength: toEnum(financialCapacity.employmentLength),
+        DebtLevel: toEnum(financialCapacity.debtLevel),
+        CreditHistory: toEnum(financialCapacity.creditHistory),
       });
+      return true;
     } catch {
       setError('No se pudo guardar. Intenta nuevamente.');
+      return false;
     } finally {
       setLoading(false);
     }
   };
 
   const handleNext = async () => {
-    await handleSave();
-    navigate(ROUTES.FORM_STEP_4);
+    if (await handleSave()) navigate(ROUTES.FORM_STEP_4);
   };
 
   return (
@@ -80,31 +67,38 @@ export const FormStep3 = () => {
         <div className={styles.grid}>
           <Dropdown
             label="Monthly income"
-            options={incomeOptions}
+            options={monthlyIncomeOptions}
             value={financialCapacity.monthlyIncome}
             onChange={(v) => setFinancialCapacity({ monthlyIncome: v })}
             placeholder="Select Monthly income"
           />
           <Dropdown
             label="Source of income"
-            options={sourceOptions}
+            options={sourceIncomeOptions}
             value={financialCapacity.sourceIncome}
             onChange={(v) => setFinancialCapacity({ sourceIncome: v })}
             placeholder="Source of income"
           />
           <Dropdown
             label="Debt Level"
-            options={debtOptions}
+            options={debtLevelOptions}
             value={financialCapacity.debtLevel}
             onChange={(v) => setFinancialCapacity({ debtLevel: v })}
             placeholder="Select Debt Level"
           />
           <Dropdown
             label="Length of Employment"
-            options={employmentOptions}
+            options={employmentLengthOptions}
             value={financialCapacity.employmentLength}
             onChange={(v) => setFinancialCapacity({ employmentLength: v })}
             placeholder="Select Length of Employment"
+          />
+          <Dropdown
+            label="Credit History"
+            options={creditHistoryOptions}
+            value={financialCapacity.creditHistory}
+            onChange={(v) => setFinancialCapacity({ creditHistory: v })}
+            placeholder="Select Credit History"
           />
         </div>
 

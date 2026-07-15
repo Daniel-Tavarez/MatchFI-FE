@@ -5,10 +5,24 @@ import { useAuthStore } from '@store/authStore';
 import { ROUTES } from '@constants/routes';
 import styles from './Confirmation.module.scss';
 
+const intentLabel = (score: number): string => {
+  if (score >= 70) return 'ALTA';
+  if (score >= 40) return 'MEDIA';
+  return 'BAJA';
+};
+
 export const Confirmation = () => {
   const navigate = useNavigate();
-  const { reset: resetForm } = useFormStore();
-  const { clearAuth } = useAuthStore();
+  const { finalScore, userId, reset: resetForm } = useFormStore();
+  const { userId: authUserId, clearAuth } = useAuthStore();
+
+  const score = finalScore != null ? Math.round(finalScore) : null;
+
+  // Hash de seguridad derivado del identificador del usuario (cosmético).
+  const uid = userId ?? authUserId ?? '';
+  const hash = uid
+    ? `MF-${uid.replace(/[^a-zA-Z0-9]/g, '').slice(0, 8).toUpperCase()}`
+    : 'MF-PENDIENTE';
 
   const handleSignOut = () => {
     resetForm();
@@ -34,14 +48,21 @@ export const Confirmation = () => {
 
         <div className={styles.scoreSection}>
           <p className={styles.scoreLabel}>MATCHFI SMART SCORE</p>
-          <ScoreCircle score={85} intent="ALTA" />
+          {score != null ? (
+            <ScoreCircle score={score} intent={intentLabel(score)} />
+          ) : (
+            <p className={styles.sub}>
+              Tu puntaje aún no está disponible. Completa el formulario para
+              generarlo.
+            </p>
+          )}
         </div>
 
         <div className={styles.divider} />
 
         <p className={styles.hash}>
           HASH DE SEGURIDAD:{' '}
-          <span className={styles.hashCode}>MF-9928-XP-2024</span>
+          <span className={styles.hashCode}>{hash}</span>
         </p>
 
         <div className={styles.actions}>

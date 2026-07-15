@@ -4,15 +4,9 @@ import { Input, Dropdown, Button, StepProgress, FormTabs } from '@components/ui'
 import { useFormStore } from '@store/formStore';
 import { useAuthStore } from '@store/authStore';
 import { conditionService } from '@services/api/conditionService';
+import { flexibilityOptions, toEnum } from '@constants/enums';
 import { ROUTES } from '@constants/routes';
 import styles from './FormStep4.module.scss';
-
-const flexibilityOptions = [
-  { value: 'high', label: 'Alta flexibilidad' },
-  { value: 'medium', label: 'Flexibilidad media' },
-  { value: 'low', label: 'Poca flexibilidad' },
-  { value: 'fixed', label: 'Condiciones fijas' },
-];
 
 export const FormStep4 = () => {
   const navigate = useNavigate();
@@ -24,8 +18,11 @@ export const FormStep4 = () => {
 
   const effectiveUserId = userId ?? authUserId ?? '';
 
-  const handleSave = async () => {
-    if (!effectiveUserId) return;
+  const handleSave = async (): Promise<boolean> => {
+    if (!effectiveUserId) {
+      setError('Tu sesión expiró. Vuelve al paso 1 para continuar.');
+      return false;
+    }
     setLoading(true);
     setError('');
     try {
@@ -36,18 +33,19 @@ export const FormStep4 = () => {
         MaxMonthlyInstallment: conditions.maxMonthlyInstallment
           ? parseFloat(conditions.maxMonthlyInstallment)
           : undefined,
-        FlexibilityTerms: conditions.flexibilityTerms || undefined,
+        FlexibilityTerms: toEnum(conditions.flexibilityTerms),
       });
+      return true;
     } catch {
       setError('No se pudo guardar. Intenta nuevamente.');
+      return false;
     } finally {
       setLoading(false);
     }
   };
 
   const handleNext = async () => {
-    await handleSave();
-    navigate(ROUTES.FORM_STEP_5);
+    if (await handleSave()) navigate(ROUTES.FORM_STEP_5);
   };
 
   return (
@@ -56,7 +54,7 @@ export const FormStep4 = () => {
       <FormTabs activeRoute={location.pathname} />
 
       <div className={styles.card}>
-        <h1 className={styles.title}>Financial Capacity</h1>
+        <h1 className={styles.title}>Conditions</h1>
 
         <div className={styles.grid}>
           <Input
@@ -65,6 +63,15 @@ export const FormStep4 = () => {
             placeholder="Ej. 5"
             value={conditions.minimumRate}
             onChange={(e) => setConditions({ minimumRate: e.target.value })}
+            min="0"
+            max="100"
+          />
+          <Input
+            label="Acceptable rate range (max %)"
+            type="number"
+            placeholder="Ej. 18"
+            value={conditions.maximumRate}
+            onChange={(e) => setConditions({ maximumRate: e.target.value })}
             min="0"
             max="100"
           />

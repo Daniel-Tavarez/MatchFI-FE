@@ -4,26 +4,16 @@ import { Dropdown, Input, Button, StepProgress, FormTabs } from '@components/ui'
 import { useFormStore } from '@store/formStore';
 import { useAuthStore } from '@store/authStore';
 import { requestedProductService } from '@services/api/requestedProductService';
+import { productTypeOptions, urgencyOptions, toEnum } from '@constants/enums';
 import { ROUTES } from '@constants/routes';
 import styles from './FormStep2.module.scss';
-
-const productTypes = [
-  { value: 'asset', label: 'Asset (activo)' },
-  { value: 'liability', label: 'Liability (pasivo)' },
-  { value: 'equity', label: 'Equity (capital)' },
-  { value: 'derivative', label: 'Derivative (derivado)' },
-];
-
-const urgencyOptions = [
-  { value: 'high', label: 'High' },
-  { value: 'medium', label: 'Medium' },
-  { value: 'low', label: 'Low' },
-];
 
 const termOptions = [
   { value: '12', label: '12 meses' },
   { value: '24', label: '24 meses' },
   { value: '36', label: '36 meses' },
+  { value: '48', label: '48 meses' },
+  { value: '60', label: '60 meses' },
 ];
 
 export const FormStep2 = () => {
@@ -36,28 +26,32 @@ export const FormStep2 = () => {
 
   const effectiveUserId = userId ?? authUserId ?? '';
 
-  const handleSave = async () => {
-    if (!effectiveUserId) return;
+  const handleSave = async (): Promise<boolean> => {
+    if (!effectiveUserId) {
+      setError('Tu sesión expiró. Vuelve al paso 1 para continuar.');
+      return false;
+    }
     setLoading(true);
     setError('');
     try {
       await requestedProductService.create({
         UserId: effectiveUserId,
-        FinancialProductType: requestedProduct.financialProductType || undefined,
+        FinancialProductType: toEnum(requestedProduct.financialProductType),
         LoanAmount: requestedProduct.loanAmount ? parseFloat(requestedProduct.loanAmount) : undefined,
         DesiredTerm: requestedProduct.desiredTerm ? parseInt(requestedProduct.desiredTerm) : undefined,
-        Urgency: requestedProduct.urgency || undefined,
+        Urgency: toEnum(requestedProduct.urgency),
       });
+      return true;
     } catch {
       setError('No se pudo guardar. Intenta nuevamente.');
+      return false;
     } finally {
       setLoading(false);
     }
   };
 
   const handleNext = async () => {
-    await handleSave();
-    navigate(ROUTES.FORM_STEP_3);
+    if (await handleSave()) navigate(ROUTES.FORM_STEP_3);
   };
 
   return (
@@ -71,7 +65,7 @@ export const FormStep2 = () => {
         <div className={styles.grid}>
           <Dropdown
             label="Financial product type"
-            options={productTypes}
+            options={productTypeOptions}
             value={requestedProduct.financialProductType}
             onChange={(v) => setRequestedProduct({ financialProductType: v })}
             placeholder="Select financial product type"
@@ -96,7 +90,7 @@ export const FormStep2 = () => {
             options={termOptions}
             value={requestedProduct.desiredTerm}
             onChange={(v) => setRequestedProduct({ desiredTerm: v })}
-            placeholder="Select financial product type"
+            placeholder="Select desired term"
           />
         </div>
 

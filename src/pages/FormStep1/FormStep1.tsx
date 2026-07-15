@@ -1,8 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
 import { Input, Dropdown, Button, StepProgress } from '@components/ui';
 import { useFormStore } from '@store/formStore';
+import { useAuthStore } from '@store/authStore';
 import { userService } from '@services/api/userService';
+import { generateTempPassword } from '@utils/password';
 import { ROUTES } from '@constants/routes';
 import styles from './FormStep1.module.scss';
 
@@ -23,7 +26,8 @@ const cityOptions = [
 
 export const FormStep1 = () => {
   const navigate = useNavigate();
-  const { basicInfo, setBasicInfo } = useFormStore();
+  const { basicInfo, setBasicInfo, setUserId } = useFormStore();
+  const { setAuth } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -41,20 +45,41 @@ export const FormStep1 = () => {
     if (!isValid) return;
     setLoading(true);
     setError('');
+
+    // Registramos con una contraseña temporal y, acto seguido, iniciamos
+    // sesión para obtener el token JWT + userId. Todos los endpoints de datos
+    // requieren autenticación, así el resto del formulario puede guardar.
+    const password = generateTempPassword();
+
     try {
       await userService.register({
         Name: basicInfo.name,
         LastName: basicInfo.lastName,
         Email: basicInfo.email,
+        Password: password,
         PhoneNumber: basicInfo.phoneNumber || undefined,
         Country: basicInfo.country || undefined,
         CitySector: basicInfo.citySector || undefined,
         Role: 0,
         IsActive: true,
       });
-      navigate(ROUTES.LOGIN, { state: { fromRegistration: true } });
-    } catch {
-      setError('No se pudo completar el registro. Intenta nuevamente.');
+
+      const session = await userService.login({
+        Email: basicInfo.email,
+        Password: password,
+      });
+
+      setAuth(session.Token, session.Id);
+      setUserId(session.Id);
+      navigate(ROUTES.FORM_STEP_2);
+    } catch (err) {
+      const message =
+        axios.isAxiosError(err) && (err.response?.data as { mensaje?: string })?.mensaje;
+      setError(
+        message === 'El correo ya esta registrado'
+          ? 'Este correo ya está registrado. Inicia sesión para continuar.'
+          : 'No se pudo completar el registro. Intenta nuevamente.',
+      );
     } finally {
       setLoading(false);
     }
@@ -142,7 +167,7 @@ export const FormStep1 = () => {
 
         <div className={styles.footer}>
           <p className={styles.notice}>
-            Al enviar, recibirás un correo con tu contraseña temporal para continuar.
+            Al enviar, crearemos tu perfil y continuarás automáticamente con tu solicitud.
           </p>
           <Button
             variant="primary"

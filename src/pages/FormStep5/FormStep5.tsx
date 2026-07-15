@@ -4,30 +4,20 @@ import { Dropdown, Checkbox, Button, StepProgress, FormTabs } from '@components/
 import { useFormStore } from '@store/formStore';
 import { useAuthStore } from '@store/authStore';
 import { intentionService } from '@services/api/intentionService';
+import { smartScoreService } from '@services/api/smartScoreService';
+import {
+  bankConnectionsOptions,
+  availableDocumentsOptions,
+  timeToDecideOptions,
+  toEnum,
+} from '@constants/enums';
 import { ROUTES } from '@constants/routes';
 import styles from './FormStep5.module.scss';
-
-const bankConversationOptions = [
-  { value: 'yes', label: 'Yes' },
-  { value: 'no', label: 'No' },
-];
-
-const documentsOptions = [
-  { value: 'all', label: 'All documents ready' },
-  { value: 'partial', label: 'Partial documents' },
-  { value: 'none', label: 'Not yet' },
-];
-
-const timeOptions = [
-  { value: '1-2-weeks', label: '1-2 weeks' },
-  { value: '3-5-weeks', label: '3-5 weeks' },
-  { value: '6-plus-weeks', label: '6 weeks or more' },
-];
 
 export const FormStep5 = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { intentions, setIntentions, userId } = useFormStore();
+  const { intentions, setIntentions, userId, setFinalScore } = useFormStore();
   const { userId: authUserId } = useAuthStore();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -35,20 +25,30 @@ export const FormStep5 = () => {
   const effectiveUserId = userId ?? authUserId ?? '';
 
   const handleSubmit = async () => {
-    if (!effectiveUserId) return;
+    if (!effectiveUserId) {
+      setError('Tu sesión expiró. Vuelve al paso 1 para continuar.');
+      return;
+    }
     setLoading(true);
     setError('');
     try {
+      // 1. Guarda la intención (último bloque de datos del perfil).
       await intentionService.create({
         UserId: effectiveUserId,
-        BankConnections: intentions.bankConnections || undefined,
-        AvailableDocuments: intentions.availableDocuments || undefined,
+        BankConnections: toEnum(intentions.bankConnections),
+        AvailableDocuments: toEnum(intentions.availableDocuments),
         AuthorizeBankContact: intentions.authorizeBankContact,
-        TimeToDecide: intentions.timeToDecide || undefined,
+        TimeToDecide: toEnum(intentions.timeToDecide),
       });
+
+      // 2. El backend arma el SmartScore con todos los datos y devuelve el
+      //    puntaje final calculado.
+      const result = await smartScoreService.generate(effectiveUserId);
+      setFinalScore(result.FinalScore ?? null);
+
       navigate(ROUTES.CONFIRMATION);
     } catch {
-      setError('No se pudo guardar. Intenta nuevamente.');
+      setError('No se pudo calcular tu puntaje. Intenta nuevamente.');
     } finally {
       setLoading(false);
     }
@@ -60,19 +60,19 @@ export const FormStep5 = () => {
       <FormTabs activeRoute={location.pathname} />
 
       <div className={styles.card}>
-        <h1 className={styles.title}>Financial Capacity</h1>
+        <h1 className={styles.title}>Intentions</h1>
 
         <div className={styles.grid}>
           <Dropdown
             label="Do you have conversations with other banks?"
-            options={bankConversationOptions}
+            options={bankConnectionsOptions}
             value={intentions.bankConnections}
             onChange={(v) => setIntentions({ bankConnections: v })}
             placeholder="Select an option"
           />
           <Dropdown
             label="Do you have personal Documents Available?"
-            options={documentsOptions}
+            options={availableDocumentsOptions}
             value={intentions.availableDocuments}
             onChange={(v) => setIntentions({ availableDocuments: v })}
             placeholder="Select an option"
@@ -96,7 +96,7 @@ export const FormStep5 = () => {
 
           <Dropdown
             label="Time to decide"
-            options={timeOptions}
+            options={timeToDecideOptions}
             value={intentions.timeToDecide}
             onChange={(v) => setIntentions({ timeToDecide: v })}
             placeholder="Select time to decide"
